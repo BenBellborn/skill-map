@@ -24,10 +24,10 @@ Brief with several units: do each in turn, one fragment and one reply line per u
 
 ## Refs (`md` and `skill` values)
 - Other user skill: its folder name (`design-ext`, `todo-ext`, `fix`). Plugin skill: `<plugin>:<name>` (`skill-map:skill-map`).
-- File in this skill folder: relative path (`reference/loop.md`, `KNOWLEDGE.md`).
+- File in this skill folder: relative path (`reference/loop.md`, `SPEC.md`).
 - Other file under `~/.claude`: `~/.claude/<path>` (`~/.claude/reference/error-review.md`,
   `~/.claude/skills/design-ext/reference/design-knowledge.md`). Agent type file: `~/.claude/agents/<type>.md`.
-- Project file (cwd repo): `project:<path>` (`project:docs/KNOWLEDGE.md`, `project:docs/TODO.md`, `project:CLAUDE.md`).
+- Project file (cwd repo): `project:<path>` (`project:docs/DESIGN.md`, `project:docs/TODO.md`, `project:CLAUDE.md`).
 - Built-in skill or tool command not under `~/.claude/skills` (`/code-review`, `/simplify`): `builtin:<name>`.
 - MCP tool use: `mcp:<server>` in `calls`. `<server>`: part between `mcp__` and next `__` of tool name
   (`mcp__codemap-mcp__refs_find` -> `codemap-mcp`). Tool named in words ("CodeMap", "lizard gate"): server from your tool list.
