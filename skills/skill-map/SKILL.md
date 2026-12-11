@@ -2,6 +2,7 @@
 name: skill-map
 description: Draws a zoomable HTML map of every user skill in ~/.claude/skills - the md files, sub-skills and agents (model:effort, count, start ctx) each command pulls in, under which condition and argument - and opens it in the default browser. Caches each skill's LWT, so only changed skills are read again. Use for /skill-map, "show skill map", "how does /fix branch out", "which md files does a skill load". Arg `full` re-reads every skill.
 argument-hint: "[full]"
+disable-model-invocation: true
 ---
 
 Read-only on skills. Scripts do scan, cache, layout, HTML; agents read changed skills; main session never reads skill files.
