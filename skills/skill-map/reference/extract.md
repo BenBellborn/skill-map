@@ -1,5 +1,5 @@
 # skill-map: fragment extraction
-`/skill-map` agent brief. Unit: skill, hook, mod or plugin. Read each listed file: `rtk read <path>` when `rtk` is installed, else Read tool.
+`/skill-map` agent brief. Unit: skill, hook, mod or plugin. Read each listed file with the Read tool.
 
 Write one JSON fragment to brief's output path. Never edit skill files.
 
@@ -31,7 +31,7 @@ Brief with several units: do each in turn, one fragment and one reply line per u
 - Built-in skill or tool command not under `~/.claude/skills` (`/code-review`, `/simplify`): `builtin:<name>`.
 - MCP tool use: `mcp:<server>` in `calls`. `<server>`: part between `mcp__` and next `__` of tool name
   (`mcp__codemap-mcp__refs_find` -> `codemap-mcp`). Tool named in words ("CodeMap", "lizard gate"): server from your tool list.
-- CLI tool md tells Claude or agent to run, not part of Claude Code (`rtk`, `gh`, `python`, `dotnet`, `jq`):
+- CLI tool md tells Claude or agent to run, not part of Claude Code (`gh`, `python`, `dotnet`, `jq`):
   `tool:<command name>` in `calls`. Text makes it optional ("when installed", "if present"): `when` `if installed`.
   Tool named in md an agent loads (its brief file): in that agent's `calls`.
 - Path in text unclear (`reference/x.md` after "Load `design-ext`"): resolve to file that exists; check with `ls`.
