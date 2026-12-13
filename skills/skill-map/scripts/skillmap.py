@@ -6,6 +6,7 @@ import json
 import sys
 import time
 import webbrowser
+from dataclasses import dataclass
 from pathlib import Path
 
 import cost
@@ -20,6 +21,25 @@ BROKEN_LWT = "broken"
 NO_FRAGMENT = "no fragment, run scan"
 CHANGED = "changed since the map was drawn"
 STALE_TEXTS = {NO_FRAGMENT, CHANGED}
+
+
+@dataclass(frozen=True)
+class Page:
+    """Texts the template leaves open: tab title, legend kind buttons, top card line of the whole map."""
+    title: str
+    legend: str
+    hint: str
+
+
+def build_legend(kinds: list[tuple[str, str]]) -> str:
+    """Kind buttons in the column band order of layout.BANDS."""
+    return "\n".join(f'<button class="k-{k}" data-kind="k-{k}"><i></i>{label}</button>' for k, label in kinds)
+
+
+SKILL_PAGE = Page("Skill Map", build_legend([
+    ("command", "command skill"), ("agent", "agent"), ("hook", "hook"), ("mod", "mod"), ("plugin", "plugin"),
+    ("shared", "shared skill"), ("md", "shared md"), ("outside", "project file"), ("builtin", "builtin command"),
+    ("mcp", "MCP"), ("tool", "CLI tool")]), "Whole map · click a card or arg for its tokens, time and fixes")
 
 
 def run_cli(argv: list[str]) -> int:
@@ -46,17 +66,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def run_scan(root: Path, cache: Path, full: bool) -> int:
     """Each stale line hands its agent the file digest and the scan time as `lwt`, so an edit during extraction stays stale.
     A unit with no files (a hook that runs a tool) has nothing to read and never shows."""
+    lines = find_stale_lines(root, cache, find_units(root), full)
+    print("\n".join(lines) if lines else "none")
+    return 0
+
+
+def find_stale_lines(root: Path, cache: Path, units: dict[str, Unit], full: bool) -> list[str]:
+    """One scan line per stale unit; deletes the fragments of removed units. /harness-map scans with its own units."""
     scanned = time.time_ns()
-    units = find_units(root)
     delete_removed_fragments(cache, units)
     stale = [u for u in units.values() if u.files and (full or is_stale(root, cache, u))]
-    for unit in stale:
-        files = ",".join(p.relative_to(unit.folder).as_posix() for p in unit.files)
-        print(f"{unit.name}\t{build_lwt(unit)}@{scanned}\t{files}\t{unit.kind}\t{unit.folder.as_posix()}"
-              f"\t{get_fragment_path(cache, unit.name).as_posix()}")
-    if not stale:
-        print("none")
-    return 0
+    return [f"{u.name}\t{build_lwt(u)}@{scanned}\t{','.join(p.relative_to(u.folder).as_posix() for p in u.files)}"
+            f"\t{u.kind}\t{u.folder.as_posix()}\t{get_fragment_path(cache, u.name).as_posix()}" for u in stale]
 
 
 def delete_removed_fragments(cache: Path, units: dict[str, Unit]) -> None:
@@ -196,9 +217,12 @@ def clear_lwt(cache: Path, fragments: dict[str, dict], broken: set[str]) -> None
             get_fragment_path(cache, name).write_text(json.dumps(fragments[name], indent=1), encoding="utf-8")
 
 
-def build_page(data: dict) -> str:
+def build_page(data: dict, page: Page = SKILL_PAGE) -> str:
     payload = json.dumps(data).replace("</", "<\\/")
-    return TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/", payload)
+    text = TEMPLATE.read_text(encoding="utf-8")
+    for mark, value in (("/*TITLE*/", page.title), ("<!--LEGEND-->", page.legend), ("/*HINT*/", page.hint)):
+        text = text.replace(mark, value)
+    return text.replace("/*DATA*/", payload)
 
 
 if __name__ == "__main__":

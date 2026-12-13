@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skill Map</title>
+<title>/*TITLE*/</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2330'/%3E%3Cpath d='M11 16C16 16 15 9 20 9M11 16C16 16 15 23 20 23' stroke='%23c3c9d4' stroke-width='1.6' fill='none'/%3E%3Crect x='3' y='12' width='9' height='8' rx='2' fill='%235b93f5'/%3E%3Crect x='20' y='5' width='9' height='8' rx='2' fill='%23f0a052'/%3E%3Crect x='20' y='19' width='9' height='8' rx='2' fill='%234cc28c'/%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --line: #c3c9d4; --dim: 0.18;
   --command: #2f6fde; --shared: #8a4fd6; --agent: #d9822b; --md: #2e9e6b; --outside: #7d8696; --builtin: #c2378a; --hl: #0b8fa3;
   --hook: #a67c00; --mod: #5f8a1f; --plugin: #8a5a2b; --mcp: #1f7a8c; --tool: #4a5568;
+  --actor: #2f6fde; --limit: #c4372b; --rules: #2e9e6b;
   --save: #d92d20; --hover: #1d2330;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,6 +18,7 @@
     --bg: #12151b; --panel: #1c212a; --text: #e6e9ef; --muted: #9aa3b2; --line: #3a4250;
     --command: #5b93f5; --shared: #b083f0; --agent: #f0a052; --md: #4cc28c; --outside: #8d96a6; --builtin: #ef7ab8; --hl: #2cc6d9;
     --hook: #d9b23c; --mod: #93c24f; --plugin: #c99265; --mcp: #4fb3c7; --tool: #b4bfcf;
+    --actor: #5b93f5; --limit: #f06a5f; --rules: #4cc28c;
     --save: #ff6b6f; --hover: #ffffff;
   }
 }
@@ -24,6 +26,7 @@
   --bg: #12151b; --panel: #1c212a; --text: #e6e9ef; --muted: #9aa3b2; --line: #3a4250;
   --command: #5b93f5; --shared: #b083f0; --agent: #f0a052; --md: #4cc28c; --outside: #8d96a6; --builtin: #ef7ab8; --hl: #2cc6d9;
   --hook: #d9b23c; --mod: #93c24f; --plugin: #c99265; --mcp: #4fb3c7; --tool: #b4bfcf;
+  --actor: #5b93f5; --limit: #f06a5f; --rules: #4cc28c;
   --save: #ff6b6f; --hover: #ffffff;
 }
 * { box-sizing: border-box; }
@@ -44,12 +47,15 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
 .card .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .card ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
 .card li { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
+.card li.enforce > span:first-child::before { content: "\25A0  "; color: var(--limit); }
+.card li.suggest > span:first-child::before { content: "\25CB  "; color: var(--muted); }
 .card li .when { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .args { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .arg { font: inherit; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--kind);
   background: transparent; color: var(--text); cursor: pointer; }
 .k-command { --kind: var(--command); } .k-shared { --kind: var(--shared); } .k-agent { --kind: var(--agent); }
 .k-md { --kind: var(--md); } .k-outside { --kind: var(--outside); } .k-builtin { --kind: var(--builtin); }
+.k-actor { --kind: var(--actor); } .k-limit { --kind: var(--limit); } .k-rules { --kind: var(--rules); }
 .k-hook { --kind: var(--hook); } .k-mod { --kind: var(--mod); } .k-plugin { --kind: var(--plugin); } .k-mcp { --kind: var(--mcp); } .k-tool { --kind: var(--tool); }
 .card.shared-md { border-style: dashed; border-left-style: solid; }
 .focus .card, .focus .edge, .focus .edge-label, .focus li { opacity: var(--dim); }
@@ -103,12 +109,7 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
 <div id="bar"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button>
 <button id="fit" title="Fit (key 0)">&#x2922;</button></div>
 <div id="legend">
-<!-- rule: kinds in the column band order of layout.BANDS. -->
-<button class="k-command" data-kind="k-command"><i></i>command skill</button><button class="k-agent" data-kind="k-agent"><i></i>agent</button>
-<button class="k-hook" data-kind="k-hook"><i></i>hook</button><button class="k-mod" data-kind="k-mod"><i></i>mod</button>
-<button class="k-plugin" data-kind="k-plugin"><i></i>plugin</button>
-<button class="k-shared" data-kind="k-shared"><i></i>shared skill</button><button class="k-md" data-kind="k-md"><i></i>shared md</button>
-<button class="k-outside" data-kind="k-outside"><i></i>project file</button><button class="k-builtin" data-kind="k-builtin"><i></i>builtin command</button><button class="k-mcp" data-kind="k-mcp"><i></i>MCP</button><button class="k-tool" data-kind="k-tool"><i></i>CLI tool</button>
+<!--LEGEND-->
 <span>- - - loop back or leftward</span><span>click card or arg to trace (dashed: its callers), a kind to show all its cards; empty space or Esc clears</span>
 </div>
 <div id="top"><div id="status"></div></div>
@@ -125,11 +126,12 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
   // rule: keyboard click has detail 0 and no pointerup; only pointer click after drag is pan.
   const isPanClick = ev => ev.detail > 0 && panned;
 
-  const OWN_KINDS = ["command", "shared", "agent", "md", "builtin", "hook", "mod", "plugin", "mcp", "tool"];
+  const OWN_KINDS = ["command", "shared", "agent", "md", "builtin", "hook", "mod", "plugin", "mcp", "tool", "actor", "limit",
+    "rules"];
   const kindClass = n => OWN_KINDS.includes(n.kind) ? `k-${n.kind}` : "k-outside";
   // rule: an agent whose model comes from an arg shows the default and that arg; a trace puts the passed value in.
   const modelText = n => n.modelArg ? `${n.model} ← [${n.modelArg}]`.trim() : n.model;
-  const tagText = (n, model) => n.kind === "agent" ? [model || modelText(n), n.count].filter(Boolean).join(" · ")
+  const tagText = (n, model) => n.tag ? n.tag : n.kind === "agent" ? [model || modelText(n), n.count].filter(Boolean).join(" · ")
     : n.kind === "md" ? (n.shared ? "shared md" : "md") : n.kind === "skill" ? "skill" : n.kind;
 
   function el(tag, cls, text) {
@@ -172,11 +174,11 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
   function buildMdList(n) {
     const ul = el("ul");
     for (const [i, md] of n.mds.entries()) {
-      const li = el("li");
+      const li = el("li", md.how || "");
       li.dataset.index = i;
       li.dataset.args = JSON.stringify(md.args || []);
       li.title = md.when || "";
-      li.append(el("span", "", `${md.name} ~${md.tok}`), el("span", "when", md.when || ""));
+      li.append(el("span", "", md.tok ? `${md.name} ~${md.tok}` : md.name), el("span", "when", md.when || ""));
       ul.append(li);
     }
     return ul;
@@ -383,7 +385,7 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
       status.append(header);
     }
     status.append(traced ? buildTotal(flow, startId, startArg)
-      : el("div", "hint", "Whole map · click a card or arg for its tokens, time and fixes"));
+      : el("div", "hint", "/*HINT*/"));
     for (const item of items) {
       const row = el("div", "item");
       row.append(el("div", "head", item.head), buildCopyButton("Copy", () => item.prompt), el("div", "prompt", item.prompt));

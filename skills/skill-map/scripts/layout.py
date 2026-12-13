@@ -23,8 +23,10 @@ CARD_BASE_HEIGHT = 64
 LINE_HEIGHT = 18
 # rule: commands own the far-left band. Hooks, mods and plugins sit after agents: they call shared skills, md and
 # tools right of them; a mod's call into a command draws leftward. MCP servers are called only, so sit by CLI tools.
-BANDS = (("command",), ("agent",), ("hook", "mod", "plugin"), ("shared",), ("skill",), ("md",), ("project",),
-         ("builtin",), ("mcp",), ("tool",))
+# Harness map kinds: actors are its roots, limits and hooks guard them, rules files sit with md.
+BANDS = (("command", "actor"), ("agent",), ("limit",), ("hook", "mod", "plugin"), ("shared",), ("skill",),
+         ("md", "rules"), ("project",), ("builtin",), ("mcp",), ("tool",))
+ROOT_KINDS = BANDS[0]  # never move: the map reads from them
 RELAX_SWEEPS = 40
 FLAT_BANDS = {BANDS.index(("hook", "mod", "plugin")), BANDS.index(("mcp",))}  # one column each: inner edges set no layer
 BACKWARD_COST = 100  # cost of an edge that runs leftward or stays in its column, on top of its column span
@@ -99,7 +101,7 @@ def set_rows(columns: list[list[list[str]]], nodes: dict[str, dict], edges: list
 
 
 def get_root_ids(nodes: dict[str, dict]) -> list[str]:
-    commands = sorted(i for i, n in nodes.items() if n["kind"] == "command")
+    commands = sorted(i for i, n in nodes.items() if n["kind"] in ROOT_KINDS)
     return commands + sorted(i for i in nodes if i not in commands)
 
 
@@ -239,7 +241,7 @@ def place_cards(columns: list[list[list[str]]], nodes: dict[str, dict], edges: l
 
 
 def is_movable(node: dict) -> bool:
-    return node["kind"] != "command"
+    return node["kind"] not in ROOT_KINDS
 
 
 class MoveScorer:

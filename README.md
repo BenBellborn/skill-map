@@ -24,6 +24,20 @@ The page also counts the tokens a run costs, and lists where you can save some.
 - `/skill-map`: reads only the skills that changed since the last map, draws the page and opens it in your browser.
 - `/skill-map full`: reads every skill again.
 - Full command name: `/skill-map:skill-map`. The short `/skill-map` works when no other command has that name.
+- `/harness-map`: draws the harness around each agent on a page with the same look (see below). `/harness-map full`
+  reads every source again.
+
+## Harness map
+`/harness-map` shows what keeps each agent on its task: the main session, every subagent, and each agent type in
+`~/.claude/agents`.
+- **Rules cards:** your global `CLAUDE.md`, the active output style and each md file under `~/.claude/reference`.
+- **Hook cards:** each hook script. A dispatcher that runs other scripts shows one card for each script.
+- **Limit cards:** permissions, settings (model, env, skills off) and policy limits, read from the settings files.
+- **Agent type cards:** the tools, model and effort in the frontmatter.
+- **Rule lines:** `■` the harness enforces it, `○` the agent is only told it.
+- **Click an agent:** only its harness stays lit.
+
+The page is `~/.claude/cache/harness-map/harness-map.html`.
 
 ## What the page shows
 - **Columns:** command skills on the left; then agents, hooks, mods, plugins, shared skills, md files, project files,
@@ -61,7 +75,8 @@ Check with `python --version`.
 - Linux: the distro package, for example `sudo apt install python3 python-is-python3`.
 
 ## Development
-- Tests: `python -m pytest -q skills/skill-map/scripts`.
+- Tests: `python -m pytest -q skills/skill-map/scripts skills/harness-map/scripts`. A change in `skills/harness-map`
+  only: run `python -m pytest -q skills/harness-map/scripts` (under 1 s; the skill-map tests take about 5 s).
 - Demo picture: `python docs/demo.py <work folder>` builds a map from a made-up skill set. Take the picture with a
   headless browser:
   `msedge --headless --window-size=1560,640 --screenshot=docs/demo.png <work folder>/cache/skill-map.html`.
