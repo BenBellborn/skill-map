@@ -39,4 +39,6 @@ Harness = what keeps an agent on task: rule told, block, nudge, limit.
 ## Check before reply
 - `python -c "import json,sys;json.load(open(sys.argv[1]))" <output>` passes.
 - Every `~/.claude/` path exists.
+- `lwt` = brief field 2, char for char; never `lwt` of old fragment. Proof: `python ../scripts/harnessmap.py scan` (path from this file)
+  lists none of brief's units.
 - Reply: one line per unit, `ok <unit>` or `failed <unit>: <reason>`.
