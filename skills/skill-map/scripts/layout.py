@@ -81,7 +81,7 @@ def apply_layout(data: dict) -> None:
     columns = stack_columns(build_columns(layers, data["edges"]), nodes, data["edges"])
     columns = place_cards(columns, nodes, data["edges"])
     for column, blocks in enumerate(columns):
-        set_column_positions(column, [nodes[i] for block in blocks for i in block])
+        set_column_positions(column, [nodes[i] for i in get_ids(blocks)])
     set_rows(columns, nodes, data["edges"])
 
 
@@ -204,7 +204,7 @@ def stack_columns(columns: list[list[str]], nodes: dict[str, dict], edges: list[
 
 
 def get_stack_height(blocks: list[list[str]], nodes: dict[str, dict]) -> int:
-    ids = [i for block in blocks for i in block]
+    ids = get_ids(blocks)
     return sum(get_card_height(nodes[i]) for i in ids) + ROW_GAP * max(len(ids) - 1, 0)
 
 
@@ -360,7 +360,7 @@ def get_cohesion(columns: list[list[list[str]]], band: dict[str, int]) -> float:
     total = 0.0
     for blocks in columns:
         count: dict[int, int] = {}
-        for i in (i for block in blocks for i in block):
+        for i in get_ids(blocks):
             count[band[i]] = count.get(band[i], 0) + 1
         total += sum(n * (n - 1) / 2 / (size[b] - 1) for b, n in count.items() if size[b] > 1)
     return total
@@ -404,7 +404,7 @@ def set_column_positions(column: int, cards: list[dict]) -> None:
 
 def get_passed_columns(columns: list[list[list[str]]], edges: list[dict]) -> list[list[int]]:
     """Per edge, the columns it passes on its way right, left to right; none for a loop back."""
-    column = {i: c for c, blocks in enumerate(columns) for block in blocks for i in block}
+    column = get_column_index(columns)
     return [[] if edge["back"] else list(range(column[edge["src"]] + 1, column[edge["dst"]])) for edge in edges]
 
 
@@ -506,7 +506,7 @@ def pull_linked_cards(columns: list[list[list[str]]], nodes: dict[str, dict], li
     keeps the row gap."""
     for sweep in range(RELAX_SWEEPS):
         for blocks in columns if sweep % 2 == 0 else reversed(columns):
-            ids = [i for block in blocks for i in block]
+            ids = get_ids(blocks)
             wanted = {i: sum(nodes[j]["y"] for j in links[i]) / len(links[i]) if i in links else nodes[i]["y"]
                       for i in ids}
             for block in blocks:
@@ -515,7 +515,7 @@ def pull_linked_cards(columns: list[list[list[str]]], nodes: dict[str, dict], li
 
 
 def set_column_ys(blocks: list[list[str]], nodes: dict[str, dict], wanted: dict[str, float]) -> None:
-    ids = [i for block in blocks for i in block]
+    ids = get_ids(blocks)
     heights = [get_card_height(nodes[i]) for i in ids]
     for i, y in zip(ids, get_packed_ys(heights, [wanted[i] for i in ids], [0] * len(ids))):
         nodes[i]["y"] = y
@@ -593,7 +593,7 @@ class ColumnScorer:
     def __init__(self, blocks: list[list[str]], nodes: dict[str, dict], weights: dict[str, dict[str, int]],
                  callers: dict[str, set[str]]):
         self.nodes, self.callers = nodes, callers
-        ids = [i for block in blocks for i in block]
+        ids = get_ids(blocks)
         self.outside = {i: get_outside_links(weights.get(i, {}), ids) for i in ids}
         self.neighbors = {i: self.get_neighbor_links(i) for i in ids}
         self.use = {i: get_use(weights.get(i, {}), callers.get(i, set())) for i in ids}
@@ -712,7 +712,7 @@ class ColumnScorer:
         return next(iter(callers)) if len(callers) == 1 and callers.isdisjoint(ids) else None
 
     def get_score(self, blocks: list[list[str]]) -> float:
-        order = tuple(i for block in blocks for i in block)
+        order = tuple(get_ids(blocks))
         if order not in self.scores:
             self.scores[order] = self.get_order_score(blocks)
         return self.scores[order]
