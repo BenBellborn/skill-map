@@ -1,0 +1,5 @@
+{
+  "endBuild": "python -m compileall -q skills",
+  "suite": "python -m pytest -q skills/skill-map/scripts skills/harness-map/scripts",
+  "suiteTimeout": 120
+}
